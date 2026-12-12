@@ -1,1 +1,35 @@
-IyBQeXRob24KLnZlbnYvCl9fcHljYWNoZV9fLwoqLnB5W2NvZF0KKi5lZ2ctaW5mby8KLnB5dGVzdF9jYWNoZS8KLmNvdmVyYWdlCmh0bWxjb3YvCgojIEVudmlyb25tZW50IC8gc2VjcmV0cyAobmV2ZXIgY29tbWl0IHJlYWwgY3JlZGVudGlhbHMpCi5lbnYKKi5wZW0KKi5rZXkKCiMgS2Fma2EgLyBydW50aW1lIGRhdGEKZGF0YS9zaW5rLW91dHB1dC8KZGF0YS8qLmxvZwovdG1wL2tyYWZ0LWNvbWJpbmVkLWxvZ3MvCmtwYWZ0LWRhdGEvCiou bG9nCgojIEphdmEgLyBNYXZlbgp0YXJnZXQvCiouY2xhc3MKKi5qYXIKCiMgR3JhZmFuYSAvIFByb21ldGhldXMgcnVudGltZSBkYXRhCm1vbml0b3JpbmcvcHJvbWV0aGV1cy9kYXRhLwptb25pdG9yaW5nL2dyYWZhbmEvZGF0YS8KCiMgT1MgLyBlZGl0b3JzCi5EU19TdG9yZQouaWRlYS8KLnZzY29kZS8KKn4K
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment / secrets (never commit real credentials)
+.env
+*.pem
+*.key
+
+# Kafka / runtime data
+data/sink-output/
+data/*.log
+/tmp/kraft-combined-logs/
+kraft-data/
+*.log
+
+# Java / Maven
+target/
+*.class
+*.jar
+
+# Grafana / Prometheus runtime data
+monitoring/prometheus/data/
+monitoring/grafana/data/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*~
