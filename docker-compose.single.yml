@@ -1,0 +1,60 @@
+# Kafka EventSphere — single-broker laptop profile.
+# Self-contained: run with  docker compose -f docker-compose.single.yml up -d
+# NOTE (honest status): YAML-validated only; NOT container-run here (no
+# Docker in the build environment). See VERIFICATION.md.
+# Topics for this profile use replication factor 1:
+#   REPLICATION_FACTOR=1 PARTITIONS=3 ./infrastructure/create-topics.sh
+
+name: eventsphere-single
+
+services:
+  kafka-single:
+    image: apache/kafka:3.8.0
+    container_name: eventsphere-kafka-single
+    hostname: kafka-single
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-single:9093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:?Set KAFKA_CLUSTER_ID in .env (kafka-storage.sh random-uuid)}
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OPTS: -Djava.net.preferIPv4Stack=true
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka-single-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  kafbat-ui:
+    image: provectuslabs/kafbat-ui:latest
+    container_name: eventsphere-single-ui
+    depends_on:
+      kafka-single:
+        condition: service_healthy
+    environment:
+      KAFKA_CLUSTERS_0_NAME: eventsphere-single
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-single:9092
+    ports:
+      - "8080:8080"
+
+volumes:
+  kafka-single-data:
+
+networks:
+  default:
+    name: eventsphere-single
