@@ -1,0 +1,47 @@
+groups:
+  - name: eventsphere-kafka
+    rules:
+      - alert: KafkaBrokerDown
+        expr: up{job="kafka-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kafka exporter is down (brokers may be unreachable)"
+          description: "kafka-exporter has not scraped successfully for 1 minute."
+
+      - alert: KafkaUnderReplicatedPartitions
+        expr: kafka_topic_partition_under_replicated_partition > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Under-replicated partitions detected"
+          description: "{{ $value }} partition(s) are under-replicated."
+
+      - alert: ConsumerLagHigh
+        expr: kafka_consumergroup_lag > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Consumer lag high for {{ $labels.consumergroup }} / {{ $labels.topic }}"
+          description: "Lag is {{ $value }} messages (threshold 100 for 5m)."
+
+      - alert: DLQMessagesPresent
+        expr: increase(eventsphere_dlq_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Messages are landing in a DLQ topic"
+          description: "DLQ counter increased in the last 5 minutes — inspect the DLQ topics."
+
+      - alert: NoMessagesProduced
+        expr: increase(eventsphere_produced_total[10m]) == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No events produced in 10 minutes"
+          description: "The producers may be down (only fires when the app exporter is up)."
